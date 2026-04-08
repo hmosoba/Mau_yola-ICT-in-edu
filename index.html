@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ICT in Education - Exam Prep</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #0a0f1e;
+    color: #e2e8f0;
+    font-family: sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 32px 16px 16px;
+    border-bottom: 1px solid #1e2d45;
+    background: #0a0f1e;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: #00e5ff;
+    letter-spacing: -0.5px;
+    line-height: 1.3;
+  }
+
+  header p {
+    color: #64748b;
+    margin-top: 6px;
+    font-size: 13px;
+  }
+
+  .tabs {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-justify-content: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 12px 0;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    background: #0a0f1e;
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid #1e2d45;
+    padding-bottom: 10px;
+  }
+
+  .tab {
+    background: #111827;
+    border: 1px solid #1e2d45;
+    color: #64748b;
+    padding: 7px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    outline: none;
+  }
+
+  .tab.active {
+    background: #00e5ff;
+    color: #000;
+    border-color: #00e5ff;
+  }
+
+  .section { display: none; padding: 20px 14px 60px; max-width: 860px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: #e2e8f0;
+  }
+  .section-title span { color: #00e5ff; }
+
+  /* ── SUMMARY CARDS ── */
+  .topic-label {
+    font-size: 10px;
+    color: #00e5ff;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .summary-card {
+    background: #111827;
+    border: 1px solid #1e2d45;
+    border-radius: 14px;
+    padding: 18px 18px;
+    margin-bottom: 14px;
+    border-left: 3px solid #00e5ff;
+  }
+
+  .summary-card.phase-b { border-left-color: #ff6b35; }
+  .summary-card.phase-b .topic-label { color: #ff6b35; }
+  .summary-card.phase-c { border-left-color: #a78bfa; }
+  .summary-card.phase-c .topic-label { color: #a78bfa; }
+  .summary-card.phase-d { border-left-color: #22d3ee; }
+  .summary-card.phase-d .topic-label { color: #22d3ee; }
+  .summary-card.phase-e { border-left-color: #fbbf24; }
+  .summary-card.phase-e .topic-label { color: #fbbf24; }
+
+  .summary-card h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #e2e8f0;
+  }
+
+  .summary-card ul {
+    padding-left: 16px;
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
+  .summary-card ul li { margin-bottom: 3px; }
+
+  /* ── FLASHCARDS ── */
+  .fc-progress {
+    font-size: 11px;
+    color: #64748b;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .flashcard-area {
+    -webkit-perspective: 1000px;
+    perspective: 1000px;
+    margin: 0 auto 18px;
+    max-width: 580px;
+    height: 230px;
+    cursor: pointer;
+  }
+
+  .flashcard-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+    -webkit-transition: -webkit-transform 0.5s ease;
+    transition: transform 0.5s ease;
+  }
+
+  .flashcard-inner.flipped {
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
+  }
+
+  .flashcard-face {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    border-radius: 16px;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    text-align: center;
+    padding: 22px;
+  }
+
+  .flashcard-front {
+    background: #0f1f3d;
+    border: 1px solid rgba(0,229,255,0.25);
+  }
+
+  .flashcard-back {
+    background: #1a1040;
+    border: 1px solid rgba(167,139,250,0.25);
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
+  }
+
+  .fc-q {
+    font-size: 15px;
+    font-weight: 700;
+    color: #00e5ff;
+    line-height: 1.45;
+  }
+
+  .fc-a {
+    color: #c4b5fd;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .fc-hint {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 10px;
+  }
+
+  .fc-controls {
+    display: -webkit-flex;
+    display: flex;
+    gap: 10px;
+    -webkit-justify-content: center;
+    justify-content: center;
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid #1e2d45;
+    background: #111827;
+    color: #e2e8f0;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .btn.primary { background: #00e5ff; color: #000; border-color: #00e5ff; }
+  .btn.danger { border-color: #f87171; color: #f87171; background: transparent; }
+
+  /* ── QUIZ ── */
+  .quiz-q {
+    background: #111827;
+    border: 1px solid #1e2d45;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+
+  .quiz-q p {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    line-height: 1.45;
+    color: #e2e8f0;
+  }
+
+  .quiz-q .qnum {
+    font-size: 11px;
+    color: #ff6b35;
+    margin-bottom: 5px;
+  }
+
+  .option {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: flex-start;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #1e2d45;
+    margin-bottom: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #94a3b8;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .option.selected { border-color: #a78bfa; color: #e2e8f0; background: rgba(167,139,250,0.08); }
+  .option.correct { border-color: #22d3ee; color: #22d3ee; background: rgba(34,211,238,0.08); }
+  .option.wrong { border-color: #f87171; color: #f87171; background: rgba(248,113,113,0.08); }
+
+  .option-key {
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    padding-top: 1px;
+    color: #64748b;
+  }
+
+  .feedback {
+    font-size: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.2);
+    color: #c4b5fd;
+    display: none;
+    line-height: 1.5;
+  }
+
+  .feedback.show { display: block; }
+
+  .score-box {
+    text-align: center;
+    padding: 28px;
+    background: #111827;
+    border-radius: 14px;
+    border: 1px solid #1e2d45;
+    display: none;
+    margin-top: 10px;
+  }
+
+  .score-box.show { display: block; }
+
+  .score-big {
+    font-size: 56px;
+    font-weight: 800;
+    color: #00e5ff;
+  }
+
+  .score-label {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+
+  .score-msg {
+    color: #64748b;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ── MNEMONICS ── */
+  .mnemonic-card {
+    background: #111827;
+    border: 1px solid #1e2d45;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 12px;
+  }
+
+  .mnemonic-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+
+  .highlight-word { color: #ff6b35; font-weight: 600; }
+
+  .mnemonic-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .mnemonic-table th {
+    font-size: 10px;
+    color: #64748b;
+    letter-spacing: 0.06em;
+    padding: 5px 8px;
+    text-align: left;
+    border-bottom: 1px solid #1e2d45;
+  }
+
+  .mnemonic-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+    color: #94a3b8;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .mnemonic-table td:first-child {
+    font-weight: 700;
+    color: #00e5ff;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .phase-timeline {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .pt-row {
+    display: -webkit-flex;
+    display: flex;
+    -webkit-align-items: flex-start;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pt-num {
+    font-weight: 700;
+    font-size: 13px;
+    min-width: 26px;
+    color: #00e5ff;
+    padding-top: 2px;
+  }
+
+  .pt-content { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+  .pt-content strong { color: #e2e8f0; }
+
+  .muted-note {
+    margin-top: 10px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ICT in Education — Exam Prep</h1>
+  <p>Modibbo Adama University, Yola &nbsp;•&nbsp; Complete Study Guide</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="summary">&#128203; Summary</button>
+  <button class="tab" data-tab="flashcards">&#127183; Flashcards</button>
+  <button class="tab" data-tab="quiz">&#129514; Practice Quiz</button>
+  <button class="tab" data-tab="mnemonics">&#129504; Mnemonics</button>
+</div>
+
+<!-- ═══════════ SUMMARY ═══════════ -->
+<div id="summary" class="section active">
+  <p class="section-title">Course <span>Overview</span></p>
+
+  <div class="summary-card">
+    <div class="topic-label">Topic 1 — Phase A</div>
+    <h3>Computers in Research: Conceptual Phase</h3>
+    <ul>
+      <li><strong>Speed, Accuracy, Organization, Consistency</strong> — 4 key reasons computers matter in research</li>
+      <li><strong>Sources of info:</strong> Library (physical/e-library), Internet (.ac/.edu/.gov = credible), Bibliographies, Colleagues</li>
+      <li><strong>3 Types of Sources:</strong> Primary (first-hand), Secondary (interprets primary), Tertiary (indexes/databases)</li>
+      <li><strong>CRAAP Test:</strong> Currency, Relevance, Authority, Accuracy, Purpose</li>
+      <li><strong>Boolean operators:</strong> AND (narrows), OR (broadens), NOT (excludes)</li>
+      <li><strong>Research steps:</strong> Select topic → Develop questions → Identify keywords → Background info → Refine → Locate → Evaluate → Write/Cite</li>
+      <li><strong>Note-taking forms:</strong> Summarize, Paraphrase, Quote</li>
+      <li><strong>Citation style:</strong> APA 7th edition</li>
+    </ul>
+  </div>
+
+  <div class="summary-card phase-b">
+    <div class="topic-label">Topic 2 — Phase B</div>
+    <h3>Computers in Research: Design &amp; Planning Phase</h3>
+    <ul>
+      <li><strong>Sample size software:</strong> NCSS-PASS</li>
+      <li><strong>Reliability methods:</strong> Test-retest (r &gt; 0.60), Alternative form, Internal consistency (Cronbach's a &gt;= 0.70), Split-halves, Inter-rater</li>
+      <li><strong>Cronbach's Alpha in SPSS:</strong> Analyze → Scale → Reliability Analysis → Alpha model</li>
+      <li><strong>KR-20 (Kuder-Richardson):</strong> Used for dichotomous items (right/wrong); formula: KR-20 = (k/k-1) × (1 - Spjqj / s2)</li>
+      <li><strong>Validity types:</strong> Content (representative items?), Construct (meaning of scores?), Criterion-related (predicts outcome? r &gt; 0.60)</li>
+    </ul>
+  </div>
+
+  <div class="summary-card phase-c">
+    <div class="topic-label">Topic 3 — Phase C</div>
+    <h3>Computers in Research: Empirical Phase (Data Collection)</h3>
+    <ul>
+      <li><strong>Online data collection:</strong> e-mail and web-based surveys; real-time results</li>
+      <li><strong>Google Forms question types:</strong> Short answer, Multiple choice, Checkboxes, Drop-down, Linear scale, Time/Date</li>
+      <li><strong>Storing responses:</strong> Inside form (Responses tab) OR Google Sheets spreadsheet</li>
+      <li><strong>Sending forms:</strong> Email, Direct link, Embed (HTML), Social media (Facebook, Twitter)</li>
+      <li><strong>Data Storage:</strong> Excel spreadsheets/data files; allows editing and direct import into SPSS</li>
+      <li><strong>Tabulation:</strong> Summarising raw data into compact statistical tables (rows = dependent variable; columns = independent variable)</li>
+      <li><strong>Importance of tabulation:</strong> Facilitates comparison, statistical computation, shows trends, displays relationships</li>
+    </ul>
+  </div>
+
+  <div class="summary-card phase-d">
+    <div class="topic-label">Topic 4 — Phase D</div>
+    <h3>Computers in Research: Analytic Phase</h3>
+    <ul>
+      <li><strong>Types of analysis:</strong> Descriptive (distribution of one variable) vs. Inferential (hypothesis testing)</li>
+      <li><strong>Software:</strong> SPSS, NCSS-PASS, STATA, NVivo</li>
+      <li><strong>SPSS 4 basic steps:</strong> Enter data → Select procedure → Select variables → Examine output</li>
+      <li><strong>Pearson's Correlation:</strong> Measures strength/direction of linear relationship; r = -1 to +1; 4 assumptions (continuous variables, linearity, no outliers, normality); Analyze → Correlate → Bivariate</li>
+      <li><strong>Linear Regression:</strong> Predicts DV from IV; Analyze → Regression → Linear; output: R, R2, ANOVA table, Coefficients table; equation: Price = 8287 + 0.564(Income)</li>
+      <li><strong>One-way ANOVA:</strong> Compares means of 3+ groups; Analyze → Compare Means → One-Way ANOVA; uses Tukey post hoc test</li>
+      <li><strong>One-way ANCOVA:</strong> ANOVA + covariate (controls for a confounding variable); Analyze → General Linear Model → Univariate; uses Bonferroni adjustment</li>
+    </ul>
+  </div>
+
+  <div class="summary-card phase-e">
+    <div class="topic-label">Topic 5 — Phase E</div>
+    <h3>Computers in Research: Dissemination Phase</h3>
+    <ul>
+      <li><strong>Research publishing:</strong> Article typed in Word → converted to PDF → published (web, journal, conference)</li>
+      <li><strong>Reporting vs. Presentation:</strong> Report = standalone, formal, detailed; Presentation = visual, shorter, needs presenter</li>
+      <li><strong>Presentation structure:</strong> Title slide → Introduction (3-4 slides) → Methods (2-3) → Results (2-4) → Conclusions (2-3) → Acknowledgments</li>
+      <li><strong>Reporting software:</strong> Microsoft Word, LaTeX</li>
+      <li><strong>Purpose of reports:</strong> Record work, document findings, present to audience, recommend actions</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════ FLASHCARDS ═══════════ -->
+<div id="flashcards" class="section">
+  <p class="section-title">Quick-fire <span>Flashcards</span></p>
+  <p class="fc-progress" id="fcProgress">Card 1 of 20 — Tap card to reveal answer</p>
+
+  <div class="flashcard-area" onclick="flipCard()">
+    <div class="flashcard-inner" id="cardInner">
+      <div class="flashcard-face flashcard-front">
+        <div class="fc-q" id="fcQuestion">Loading...</div>
+        <div class="fc-hint">Tap to flip</div>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div class="fc-a" id="fcAnswer">Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-controls">
+    <button class="btn danger" onclick="prevCard()">&#9664; Prev</button>
+    <button class="btn" onclick="flipCard()">Flip</button>
+    <button class="btn primary" onclick="nextCard()">Next &#9654;</button>
+  </div>
+</div>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<div id="quiz" class="section">
+  <p class="section-title">Practice <span>Quiz</span> (20 Questions)</p>
+
+  <div id="quizQuestions"></div>
+
+  <div style="text-align:center; margin: 20px 0;">
+    <button class="btn primary" onclick="submitQuiz()">Submit &amp; See Score</button>
+    <button class="btn" onclick="resetQuiz()" style="margin-left:10px;">Reset</button>
+  </div>
+
+  <div class="score-box" id="scoreBox">
+    <div class="score-label">YOUR SCORE</div>
+    <div class="score-big" id="scoreBig">0%</div>
+    <div class="score-msg" id="scoreMsg"></div>
+  </div>
+</div>
+
+<!-- ═══════════ MNEMONICS ═══════════ -->
+<div id="mnemonics" class="section">
+  <p class="section-title">Memory <span>Tricks</span></p>
+
+  <div class="mnemonic-card">
+    <h3>&#129522; The 5 Research Phases — <span class="highlight-word">"C-D-E-A-D"</span></h3>
+    <div class="phase-timeline">
+      <div class="pt-row"><div class="pt-num">C</div><div class="pt-content"><strong>Conceptual Phase</strong> — formulate problem, review literature, frame hypothesis</div></div>
+      <div class="pt-row"><div class="pt-num">D</div><div class="pt-content"><strong>Design &amp; Planning Phase</strong> — research design, sample size, reliability &amp; validity</div></div>
+      <div class="pt-row"><div class="pt-num">E</div><div class="pt-content"><strong>Empirical Phase</strong> — data collection (Google Forms, surveys)</div></div>
+      <div class="pt-row"><div class="pt-num">A</div><div class="pt-content"><strong>Analytic Phase</strong> — SPSS analysis (Pearson, Regression, ANOVA, ANCOVA)</div></div>
+      <div class="pt-row"><div class="pt-num">D</div><div class="pt-content"><strong>Dissemination Phase</strong> — publish, report, present</div></div>
+    </div>
+    <p class="muted-note">&#128073; Mnemonic: <strong style="color:#00e5ff">C-D-E-A-D</strong> = Conceptual Design Empirical Analytic Dissemination</p>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#128225; CRAAP Test — Evaluate any source</h3>
+    <table class="mnemonic-table">
+      <tr><th>Letter</th><th>Stands for</th><th>Key question to ask</th></tr>
+      <tr><td>C</td><td>Currency</td><td>Is it up to date?</td></tr>
+      <tr><td>R</td><td>Relevance</td><td>Does it answer your question?</td></tr>
+      <tr><td>A</td><td>Authority</td><td>Who wrote it? Are they credible?</td></tr>
+      <tr><td>A</td><td>Accuracy</td><td>Can facts be verified elsewhere?</td></tr>
+      <tr><td>P</td><td>Purpose</td><td>Is it objective or trying to sell/persuade?</td></tr>
+    </table>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#128290; 4 Reasons Computers Matter in Research — <span class="highlight-word">SAOC</span></h3>
+    <table class="mnemonic-table">
+      <tr><th>Letter</th><th>Reason</th><th>Example</th></tr>
+      <tr><td>S</td><td>Speed</td><td>Hours of calculation done in seconds</td></tr>
+      <tr><td>A</td><td>Accuracy</td><td>No human arithmetic errors</td></tr>
+      <tr><td>O</td><td>Organization</td><td>Millions of pages in folders</td></tr>
+      <tr><td>C</td><td>Consistency</td><td>Computer never gets tired or loses concentration</td></tr>
+    </table>
+    <p class="muted-note">&#128073; Say it: <strong style="color:#ff6b35">"SAOC"</strong> — Speed, Accuracy, Organization, Consistency</p>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#128202; 3 Types of Information Sources — <span class="highlight-word">PST</span></h3>
+    <table class="mnemonic-table">
+      <tr><th>Type</th><th>Meaning</th><th>Examples</th></tr>
+      <tr><td>Primary</td><td>First-hand, original</td><td>Diary, interview, original study, speech</td></tr>
+      <tr><td>Secondary</td><td>Interprets primary</td><td>Textbook, biography, news analysis</td></tr>
+      <tr><td>Tertiary</td><td>Points to others</td><td>Index, bibliography, library catalog, database</td></tr>
+    </table>
+    <p class="muted-note">&#128073; Think: <strong style="color:#a78bfa">"PST (Psst!)"</strong> — each step further from the original event</p>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#128309; Reliability Methods — <span class="highlight-word">TAIIS</span></h3>
+    <table class="mnemonic-table">
+      <tr><th>Method</th><th>How it works</th><th>Threshold</th></tr>
+      <tr><td>Test-retest</td><td>Same test, same group, two time points</td><td>r &gt; 0.60</td></tr>
+      <tr><td>Alternative form</td><td>Two similar tests, same group</td><td>High correlation</td></tr>
+      <tr><td>Internal consistency</td><td>Cronbach's a or KR-20; one test, one time</td><td>a &gt;= 0.70</td></tr>
+      <tr><td>Inter-rater</td><td>Two raters score same responses</td><td>High agreement</td></tr>
+      <tr><td>Split-halves</td><td>Divide items in two; correlate halves</td><td>High correlation</td></tr>
+    </table>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#128200; Choosing the Right SPSS Test</h3>
+    <table class="mnemonic-table">
+      <tr><th>Test</th><th>Use it when...</th></tr>
+      <tr><td>Pearson Correlation</td><td>You want to know if 2 continuous variables are related (strength + direction)</td></tr>
+      <tr><td>Linear Regression</td><td>You want to PREDICT one variable from another</td></tr>
+      <tr><td>One-way ANOVA</td><td>You compare means of 3+ independent groups</td></tr>
+      <tr><td>One-way ANCOVA</td><td>Same as ANOVA but you control for a covariate (confounding variable)</td></tr>
+    </table>
+    <p class="muted-note">&#128073; Rule: <strong style="color:#22d3ee">Relate → Pearson | Predict → Regression | Compare means → ANOVA | Control confound → ANCOVA</strong></p>
+  </div>
+
+  <div class="mnemonic-card">
+    <h3>&#9878; Boolean Operators — Traffic Light Rule</h3>
+    <table class="mnemonic-table">
+      <tr><th>Operator</th><th>Effect on Results</th><th>Analogy</th></tr>
+      <tr><td>AND</td><td>Narrows — ALL terms must appear</td><td>Red light — restrictive, filter down</td></tr>
+      <tr><td>OR</td><td>Broadens — ANY term can appear</td><td>Green light — inclusive, open up</td></tr>
+      <tr><td>NOT</td><td>Excludes — removes term from results</td><td>No entry — that term is blocked</td></tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// ──────── TABS (defined first so always available) ────────
+function showTab(id) {
+  var sections = document.querySelectorAll('.section');
+  for (var i = 0; i < sections.length; i++) {
+    sections[i].className = 'section';
+  }
+  var tabs = document.querySelectorAll('.tab');
+  for (var j = 0; j < tabs.length; j++) {
+    tabs[j].className = 'tab';
+  }
+  document.getElementById(id).className = 'section active';
+  var activeBtn = document.querySelector('[data-tab="' + id + '"]');
+  if (activeBtn) activeBtn.className = 'tab active';
+}
+
+// Attach tab click events after DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+  var tabBtns = document.querySelectorAll('.tab[data-tab]');
+  for (var i = 0; i < tabBtns.length; i++) {
+    (function(btn) {
+      btn.addEventListener('click', function() {
+        showTab(btn.getAttribute('data-tab'));
+      });
+    })(tabBtns[i]);
+  }
+});
+
+// ──────── FLASHCARDS DATA ────────
+var cards = [
+  { q: "What are the 4 key advantages of computers in scientific research?", a: "Speed, Accuracy, Organization, Consistency (mnemonic: SAOC)" },
+  { q: "Name the 5 phases of the research process where computers play a role.", a: "Conceptual → Design & Planning → Empirical → Analytic → Dissemination (mnemonic: C-D-E-A-D)" },
+  { q: "What is the CRAAP test and what does each letter stand for?", a: "Currency, Relevance, Authority, Accuracy, Purpose — used to evaluate the quality of any information source" },
+  { q: "What are the 3 types of information sources? Give an example of each.", a: "Primary (diary, original research), Secondary (textbook, biography), Tertiary (bibliography, library catalog)" },
+  { q: "What software is used for sample size calculation in research design?", a: "NCSS-PASS (Power Analysis and Sample Size software)" },
+  { q: "What is Cronbach's Alpha and what value indicates acceptable reliability?", a: "Cronbach's Alpha (a) measures internal consistency of a scale. A value of >= 0.70 indicates acceptable reliability." },
+  { q: "When do you use Kuder-Richardson Formula 20 (KR-20)?", a: "KR-20 is used when test items are dichotomous (right/wrong, 0/1). It measures internal consistency reliability for such tests." },
+  { q: "Distinguish between Content, Construct, and Criterion-related validity.", a: "Content: items represent the topic fully. Construct: scores mean what they should statistically. Criterion-related: scores predict an expected outcome (r > 0.60)." },
+  { q: "What are the 3 Boolean operators and how do they work?", a: "AND (narrows — all terms must appear), OR (broadens — any term appears), NOT (excludes a term from results)" },
+  { q: "What is Pearson's Product-Moment Correlation? State its 4 assumptions.", a: "Measures strength/direction of relationship between 2 variables. Assumptions: (1) continuous/interval data, (2) linear relationship, (3) no significant outliers, (4) approximately normal distribution" },
+  { q: "What does R-squared tell you in linear regression?", a: "R2 shows the percentage of variation in the dependent variable that is explained by the independent variable. E.g., R2 = 0.762 means 76.2% is explained." },
+  { q: "What is the difference between ANOVA and ANCOVA?", a: "ANOVA compares group means. ANCOVA extends ANOVA by statistically controlling for a covariate (confounding variable), producing adjusted means." },
+  { q: "What is the Tukey test and when is it used after ANOVA?", a: "Tukey is a post hoc test used after a significant ANOVA result. Since ANOVA only tells you 'at least two groups differ,' Tukey identifies WHICH groups are different." },
+  { q: "What is tabulation and why is it important in research?", a: "Tabulation is summarising raw data into compact statistical tables (rows = DV, columns = IV). It facilitates comparison, computation, trend identification, and relationship display." },
+  { q: "What is the difference between a research Report and a Presentation?", a: "Report: standalone, formal, detailed, can be understood without the writer. Presentation: shorter, visual, depends on the presenter's explanation to make full sense." },
+  { q: "Name 4 ways to send a Google Form to respondents.", a: "Email, Direct link (URL), Embed (HTML code on a website), Social media (Facebook, Twitter)" },
+  { q: "What are the 4 basic steps in data processing using SPSS?", a: "1. Enter data into SPSS, 2. Select procedure from menus, 3. Select variables for analysis, 4. Examine output" },
+  { q: "What is the KR-20 formula?", a: "KR-20 = (k / k-1) x (1 - Spjqj / s2) where k = number of questions, p = proportion correct, q = proportion incorrect, s2 = variance of total scores" },
+  { q: "Distinguish between Descriptive and Inferential analysis.", a: "Descriptive: studies distribution of a single variable (profiles, frequencies). Inferential: tests hypotheses and makes conclusions about a population from sample data." },
+  { q: "What SPSS path do you follow for Pearson's Correlation?", a: "Analyze → Correlate → Bivariate → transfer variables → ensure Pearson checkbox is ticked → OK" }
+];
+
+var currentCard = 0;
+var isFlipped = false;
+
+function updateCard() {
+  var c = cards[currentCard];
+  document.getElementById('fcQuestion').textContent = c.q;
+  document.getElementById('fcAnswer').textContent = c.a;
+  document.getElementById('fcProgress').textContent = 'Card ' + (currentCard + 1) + ' of ' + cards.length + ' — Tap card to reveal answer';
+  var inner = document.getElementById('cardInner');
+  inner.className = 'flashcard-inner';
+  isFlipped = false;
+}
+
+function flipCard() {
+  var inner = document.getElementById('cardInner');
+  if (isFlipped) {
+    inner.className = 'flashcard-inner';
+    isFlipped = false;
+  } else {
+    inner.className = 'flashcard-inner flipped';
+    isFlipped = true;
+  }
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % cards.length;
+  updateCard();
+}
+
+function prevCard() {
+  currentCard = (currentCard - 1 + cards.length) % cards.length;
+  updateCard();
+}
+
+updateCard();
+
+// ──────── QUIZ DATA ────────
+var quizData = [
+  { q: "Which of the following best describes a PRIMARY source?", opts: ["A textbook summarizing research on photosynthesis","A bibliography of related articles","A researcher's original published study on photosynthesis","A newspaper article reviewing the study"], ans: 2, exp: "Primary sources are original first-hand materials — such as the original published study itself." },
+  { q: "A researcher wants to evaluate whether an internet source is trustworthy. Which criterion in the CRAAP test asks 'Can the facts be verified through another source?'", opts: ["Currency","Authority","Accuracy","Purpose"], ans: 2, exp: "Accuracy asks whether facts can be verified and whether there are errors — it checks the factual reliability of the source." },
+  { q: "The Boolean operator AND is used to:", opts: ["Broaden search results by including any of the terms","Narrow results so all terms must appear","Exclude a term from results","Sort results alphabetically"], ans: 1, exp: "AND narrows results — only documents containing ALL the search terms appear." },
+  { q: "What software is used for sample size calculation in research planning?", opts: ["SPSS","NVivo","NCSS-PASS","STATA"], ans: 2, exp: "NCSS-PASS (Power Analysis and Sample Size) is specifically designed for sample size determination." },
+  { q: "If Cronbach's Alpha for a 10-item scale is 0.65, what does this indicate?", opts: ["Excellent reliability","Acceptable reliability (a >= 0.70 met)","Below acceptable reliability (a < 0.70)","The scale is invalid"], ans: 2, exp: "The benchmark for internal consistency reliability using Cronbach's Alpha is a >= 0.70. A value of 0.65 falls below this threshold." },
+  { q: "The Kuder-Richardson Formula 20 (KR-20) is specifically used for tests with:", opts: ["Likert-scale items","Interval level items","Dichotomous (right/wrong) items only","Open-ended essay questions"], ans: 2, exp: "KR-20 is used only for dichotomous items where each item is scored as 1 (correct) or 0 (incorrect)." },
+  { q: "Which type of validity asks 'Do the test items adequately represent ALL aspects of the topic being measured?'", opts: ["Criterion-related validity","Construct validity","Content validity","Face validity"], ans: 2, exp: "Content validity checks whether the items comprehensively and representatively cover the topic/domain being measured." },
+  { q: "In Google Forms, which question type is best for asking students to rate their satisfaction on a scale from 1 to 5?", opts: ["Short answer","Multiple choice","Linear scale","Checkboxes"], ans: 2, exp: "Linear scale questions allow respondents to select from a numerical range — ideal for rating and satisfaction surveys." },
+  { q: "In tabulation, by convention the dependent variable is placed in the:", opts: ["Columns","Rows","Title row","Footer"], ans: 1, exp: "By convention in statistical tables, the dependent variable appears in the rows and the independent variable in the columns." },
+  { q: "A researcher finds that height and long-jump distance have r = 0.706 (p = 0.005). What does this mean?", opts: ["Weak negative correlation; not significant","Strong positive correlation; statistically significant","Moderate correlation; not significant","Strong negative correlation; significant"], ans: 1, exp: "r = 0.706 indicates a strong positive correlation. p = 0.005 < 0.05, so it is statistically significant." },
+  { q: "A salesperson uses income to predict car price. What statistical test should be used?", opts: ["Pearson's Correlation","One-way ANOVA","Linear Regression","ANCOVA"], ans: 2, exp: "Linear Regression is used to PREDICT the value of one variable (DV: price) from another (IV: income)." },
+  { q: "One-way ANOVA is described as an 'omnibus test' because:", opts: ["It tests only two groups at a time","It tells you which specific groups differ","It tells you there are differences but not which groups differ","It adjusts for covariates"], ans: 2, exp: "ANOVA is omnibus — it tells you at least two groups are different, but NOT which specific pairs. A post hoc test (e.g., Tukey) is needed for that." },
+  { q: "A researcher wants to compare cholesterol levels across three exercise groups while controlling for initial cholesterol levels. The correct test is:", opts: ["One-way ANOVA","Pearson's Correlation","Linear Regression","One-way ANCOVA"], ans: 3, exp: "ANCOVA is ANOVA + covariate. Here the initial cholesterol is the covariate (confounding variable) that needs to be controlled." },
+  { q: "In linear regression output, the ANOVA table is used to determine:", opts: ["The strength of the correlation coefficient","Whether the regression model fits the data significantly well","The specific regression coefficients (B values)","Whether assumptions of normality are met"], ans: 1, exp: "The ANOVA table in regression output tells you whether the model as a whole significantly predicts the dependent variable (p < 0.05 = good fit)." },
+  { q: "What is the main difference between a research Report and a Presentation?", opts: ["A report uses more images than a presentation","A presentation is a standalone document; a report depends on the presenter","A report depends on the writer to explain; a presentation is standalone","A report is a standalone document; a presentation depends on the presenter"], ans: 3, exp: "A report should be clear and self-explanatory without its author. A presentation is designed around the presenter's live explanation." },
+  { q: "Which of the following is an example of a TERTIARY information source?", opts: ["A diary","A newspaper article","A library catalog","A biography"], ans: 2, exp: "Tertiary sources (indexes, catalogs, databases) point you to secondary and primary sources. A library catalog is a classic example." },
+  { q: "In SPSS, to run a Pearson's Correlation you navigate to:", opts: ["Analyze → Regression → Linear","Analyze → Correlate → Bivariate","Analyze → Scale → Reliability Analysis","Analyze → Compare Means → One-Way ANOVA"], ans: 1, exp: "Pearson's correlation is under: Analyze → Correlate → Bivariate, then transfer variables and ensure Pearson checkbox is selected." },
+  { q: "The test-retest reliability method requires a correlation of __ or higher to be acceptable.", opts: ["> 0.50","> 0.60","> 0.70","> 0.80"], ans: 1, exp: "Test-retest reliability is considered acceptable when the correlation between the two administrations is r > 0.60." },
+  { q: "Data processing in SPSS involves editing, coding, classification and tabulation. This is referred to as:", opts: ["Data dissemination","Data analysis","Data processing","Data collection"], ans: 2, exp: "Data processing refers to editing, coding, classification, and tabulation of collected data to make it suitable for analysis." },
+  { q: "Which domain name extension is typically associated with educational institutions and is considered more credible for academic sources?", opts: [".com",".net",".ac or .edu",".org"], ans: 2, exp: "Domain names ending in .ac (academic) or .edu (education) are reserved for educational institutions and are generally more credible for research." }
+];
+
+var userAnswers = {};
+
+function buildQuiz() {
+  var container = document.getElementById('quizQuestions');
+  container.innerHTML = '';
+  for (var i = 0; i < quizData.length; i++) {
+    (function(idx) {
+      var item = quizData[idx];
+      var div = document.createElement('div');
+      div.className = 'quiz-q';
+      div.id = 'q' + idx;
+
+      var qnum = document.createElement('div');
+      qnum.className = 'qnum';
+      qnum.textContent = 'Question ' + (idx + 1) + ' of ' + quizData.length;
+      div.appendChild(qnum);
+
+      var p = document.createElement('p');
+      p.textContent = item.q;
+      div.appendChild(p);
+
+      for (var j = 0; j < item.opts.length; j++) {
+        (function(oi) {
+          var btn = document.createElement('button');
+          btn.className = 'option';
+          btn.id = 'opt_' + idx + '_' + oi;
+          btn.onclick = function() { selectOption(idx, oi); };
+
+          var keySpan = document.createElement('span');
+          keySpan.className = 'option-key';
+          keySpan.textContent = String.fromCharCode(65 + oi);
+          btn.appendChild(keySpan);
+
+          var textSpan = document.createElement('span');
+          textSpan.textContent = item.opts[oi];
+          btn.appendChild(textSpan);
+
+          div.appendChild(btn);
+        })(j);
+      }
+
+      var fb = document.createElement('div');
+      fb.className = 'feedback';
+      fb.id = 'fb' + idx;
+      div.appendChild(fb);
+
+      container.appendChild(div);
+    })(i);
+  }
+}
+
+function selectOption(qi, oi) {
+  userAnswers[qi] = oi;
+  for (var j = 0; j < quizData[qi].opts.length; j++) {
+    var el = document.getElementById('opt_' + qi + '_' + j);
+    if (el) {
+      el.className = 'option' + (j === oi ? ' selected' : '');
+    }
+  }
+}
+
+function submitQuiz() {
+  var correct = 0;
+  for (var i = 0; i < quizData.length; i++) {
+    var item = quizData[i];
+    var chosen = userAnswers[i];
+    for (var j = 0; j < item.opts.length; j++) {
+      var el = document.getElementById('opt_' + i + '_' + j);
+      if (el) el.disabled = true;
+    }
+    if (chosen !== undefined) {
+      if (chosen === item.ans) {
+        correct++;
+        var correctEl = document.getElementById('opt_' + i + '_' + chosen);
+        if (correctEl) correctEl.className = 'option correct';
+      } else {
+        var wrongEl = document.getElementById('opt_' + i + '_' + chosen);
+        if (wrongEl) wrongEl.className = 'option wrong';
+        var rightEl = document.getElementById('opt_' + i + '_' + item.ans);
+        if (rightEl) rightEl.className = 'option correct';
+      }
+    }
+    var fb = document.getElementById('fb' + i);
+    if (fb) {
+      fb.textContent = 'Explanation: ' + item.exp;
+      fb.className = 'feedback show';
+    }
+  }
+
+  var pct = Math.round((correct / quizData.length) * 100);
+  var sb = document.getElementById('scoreBox');
+  sb.className = 'score-box show';
+  document.getElementById('scoreBig').textContent = pct + '%';
+  var msg = pct >= 70
+    ? 'Excellent! ' + correct + '/' + quizData.length + ' correct — you are on track for 70%+!'
+    : pct >= 50
+    ? 'Good effort! ' + correct + '/' + quizData.length + ' — review the explanations and try again.'
+    : correct + '/' + quizData.length + ' — keep studying! Use the Summary and Mnemonics tabs.';
+  document.getElementById('scoreMsg').textContent = msg;
+  sb.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  userAnswers = {};
+  document.getElementById('scoreBox').className = 'score-box';
+  buildQuiz();
+  window.scrollTo(0, 0);
+}
+
+buildQuiz();
+
+
+</script>
+</body>
+</html>
